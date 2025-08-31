@@ -1,19 +1,41 @@
 import React, { useState } from "react";
+import axios from "axios";
 import Box from "@mui/material/Box";
 import TextField from "@mui/material/TextField";
 import Button from "@mui/material/Button";
 import Typography from "@mui/material/Typography";
 
+import { useNavigate } from "react-router-dom";
+
 export default function Register() {
+
+  const API_URL = import.meta.env.VITE_API_BASE_URL;
+
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [error, setError] = useState("");
 
-  const handleSubmit = (e) => {
+  const navigate = useNavigate();
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    // Call backend API later
-    console.log({ name, email, password, confirmPassword });
+    try {
+      const response = await axios.post(`${API_URL}/register`, {
+        name,
+        email,
+        password,
+        password_confirmation: confirmPassword,
+      });
+      console.log(response.data);
+      setError("");
+      // Redirect to user profile
+      navigate("/dashboard/user-profile");
+      setIsLoggedIn(true);
+    } catch (err) {
+      setError(err.response?.data?.message || "Registration failed");
+    }
   };
 
   return (
@@ -66,6 +88,9 @@ export default function Register() {
           value={confirmPassword}
           onChange={(e) => setConfirmPassword(e.target.value)}
         />
+
+        {error && <Typography color="error">{error}</Typography>}
+
         <Button type="submit" variant="contained" color="success" fullWidth sx={{ mt: 2 }}>
           Register
         </Button>
